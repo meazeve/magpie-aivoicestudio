@@ -22,6 +22,7 @@
 import path from "node:path"
 import os from "node:os"
 import { browserSignIn } from "./lib/browser.mjs"
+import { pickRealProfile, readSiteCookies } from "./lib/realprofile.mjs"
 
 const PROVIDER = "aivoicestudio"
 const NAME = "AI Voice Studio"
@@ -224,6 +225,59 @@ export default async function AIVoiceStudioPlugin({ directory } = {}) {
       provider: PROVIDER,
 
       methods: [
+        {
+          type: "oauth",
+          label: "日常浏览器登录（推荐：Google 登录态直接读取）",
+          authorize() {
+            return {
+              url: "",
+              opened: true,
+              instructions:
+                "先完全退出 Chrome/Edge（右下角托盘里的后台图标也要退出），再点确认。插件会用你平时的浏览器配置打开 AI Voice Studio：平时登录过的话会直接读取登录态，无需再登录；没登录过就在窗口里点「Sign in with Google」正常登录。只读取 aivoicestudio.app 这一个站的 Cookie，读完后浏览器保持打开。",
+              method: "auto",
+              async callback(_code, { signal } = {}) {
+                try {
+                  const cand = pickRealProfile()
+                  if (!cand) {
+                    return {
+                      type: "failed",
+                      error: "没有找到带日常使用记录的 Chrome/Edge（改用「浏览器登录」或「粘贴 Cookie」方式）",
+                    }
+                  }
+                  const { cookieHeader, verified } = await readSiteCookies({
+                    ...cand,
+                    startUrl: LOGIN_URL,
+                    cookieHost: "aivoicestudio.app",
+                    timeoutMs: loginTimeoutMs(),
+                    signal,
+                    verify: async (cookie) => {
+                      const { info } = await webCredits(cookie)
+                      if (info.error) return null
+                      const user = (await webUser(cookie)) || {}
+                      return { balance: info.balance, user }
+                    },
+                  })
+                  const user = verified?.user || {}
+                  cachedUser = String(user.name || user.email || "")
+                  return {
+                    type: "success",
+                    access: cookieHeader, // 网页会话 Cookie，签到与余额都用它
+                    refresh: "",
+                    expires: 0,
+                    accountId: `avs-${user.id || user.email || "account"}`,
+                    uid: user.id || undefined,
+                    username: user.name || user.email || undefined,
+                    source: "browser-profile",
+                  }
+                } catch (e) {
+                  if (e?.cancelled) return { type: "failed", error: "登录已取消" }
+                  if (e?.browserBusy) return { type: "failed", error: String(e?.message ?? e) }
+                  return { type: "failed", error: `AI Voice Studio 登录失败：${String(e?.message ?? e)}` }
+                }
+              },
+            }
+          },
+        },
         {
           type: "oauth",
           label: "浏览器登录（Google 账号，自动签到 + 积分余额）",
