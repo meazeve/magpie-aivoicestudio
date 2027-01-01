@@ -1,6 +1,6 @@
 {
   "name": "magpie-aivoicestudio",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "AI Voice Studio (aivoicestudio.app) provider plugin for magpie: Google sign-in via a dedicated browser window, daily auto check-in credits and balance card",
   "type": "module",
   "main": "./index.mjs",
