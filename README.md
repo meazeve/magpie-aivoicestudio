@@ -67,6 +67,12 @@ node --test
 
 单元测试覆盖签到/积分响应映射；集成测试起一个本地假站点（`MAGPIE_AVS_BASE`）走通签到、余额、Cookie 鉴权整条链路。
 
+## 发布与被发现
+
+- 仓库地址：`https://github.com/meazeve/magpie-aivoicestudio`（公开），给仓库打上 GitHub topic **`magpie-plugin`**，magpie 的 Plugins 页几分钟内就会自动列出它，不需要向 `magpie-community/plugins` 提 PR（该仓库只收维护者自己的插件）。
+- npm：`npm login` 后在本目录 `npm publish --access public`，包名 `magpie-aivoicestudio` 即可用 `magpie plugin add magpie-aivoicestudio` 安装。
+- `package.json` 里的 `keywords`（`magpie-plugin`、`magpie-provider`）与 `magpie.name` / `magpie.summary` 决定搜索结果和插件卡片上的名字与说明。
+
 ## 许可
 
 MIT
