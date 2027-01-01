@@ -1,0 +1,47 @@
+{
+  "name": "magpie-aivoicestudio",
+  "version": "0.1.0",
+  "description": "AI Voice Studio (aivoicestudio.app) provider plugin for magpie: Google sign-in via a dedicated browser window, daily auto check-in credits and balance card",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "files": [
+    "index.mjs",
+    "lib/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "magpie",
+    "magpie-plugin",
+    "magpie-provider",
+    "aivoicestudio",
+    "ai-voice-studio",
+    "tts",
+    "checkin",
+    "credits"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/meazeve/magpie-aivoicestudio.git"
+  },
+  "homepage": "https://github.com/meazeve/magpie-aivoicestudio#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "magpie": {
+    "name": "AI Voice Studio",
+    "summary": {
+      "en": "Sign in to AI Voice Studio with Google in a browser window, check in daily for credits, and see the credit balance in magpie.",
+      "zh": "用浏览器登录 AI Voice Studio（Google 账号），每日自动签到领积分，并在 magpie 里查看积分余额。"
+    }
+  }
+}
