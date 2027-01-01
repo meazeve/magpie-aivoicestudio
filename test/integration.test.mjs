@@ -150,13 +150,12 @@ test("config: registers provider name, no models added", async () => {
   assert.equal(cfg.provider.aivoicestudio.models, undefined)
 })
 
-test("authorize: browser login method has required shape", async () => {
+test("auth: only manual cookie paste remains, no browser login methods", async () => {
   const p = await plugin()
+  assert.equal(p.auth.methods.length, 1)
   const m = p.auth.methods[0]
-  assert.equal(m.type, "oauth")
-  const a = m.authorize()
-  assert.equal(a.opened, true)
-  assert.equal(a.method, "auto")
-  assert.equal(typeof a.callback, "function")
-  assert.doesNotMatch(a.url, /https?:\/\//, "does not open an external OAuth url directly")
+  assert.equal(m.type, "api")
+  assert.equal(typeof m.label, "string")
+  assert.equal(typeof m.placeholder, "string")
+  assert.equal(p.auth.methods.filter((x) => x.type === "oauth").length, 0)
 })

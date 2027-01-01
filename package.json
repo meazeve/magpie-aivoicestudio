@@ -1,7 +1,7 @@
 {
   "name": "magpie-aivoicestudio",
-  "version": "0.2.0",
-  "description": "AI Voice Studio (aivoicestudio.app) provider plugin for magpie: Google sign-in via a dedicated browser window, daily auto check-in credits and balance card",
+  "version": "0.3.0",
+  "description": "AI Voice Studio (aivoicestudio.app) provider plugin for magpie: paste session cookie, daily auto check-in credits and balance card",
   "type": "module",
   "main": "./index.mjs",
   "exports": {
@@ -9,7 +9,6 @@
   },
   "files": [
     "index.mjs",
-    "lib/",
     "README.md",
     "LICENSE"
   ],
@@ -40,8 +39,8 @@
   "magpie": {
     "name": "AI Voice Studio",
     "summary": {
-      "en": "Sign in to AI Voice Studio with Google in a browser window, check in daily for credits, and see the credit balance in magpie.",
-      "zh": "用浏览器登录 AI Voice Studio（Google 账号），每日自动签到领积分，并在 magpie 里查看积分余额。"
+      "en": "Paste your AI Voice Studio session cookie, check in daily for credits, and see the credit balance in magpie.",
+      "zh": "粘贴 AI Voice Studio 网页会话 Cookie，每日自动签到领积分，并在 magpie 里查看积分余额。"
     },
     "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiM2ZDNkZjAiLz48ZyBmaWxsPSIjZmZmIj48cmVjdCB4PSI5IiB5PSIxOSIgd2lkdGg9IjQiIGhlaWdodD0iMTAiIHJ4PSIyIi8+PHJlY3QgeD0iMTYuNSIgeT0iMTMiIHdpZHRoPSI0IiBoZWlnaHQ9IjIyIiByeD0iMiIvPjxyZWN0IHg9IjI0IiB5PSI4IiB3aWR0aD0iNCIgaGVpZ2h0PSIzMiIgcng9IjIiLz48cmVjdCB4PSIzMS41IiB5PSIxNSIgd2lkdGg9IjQiIGhlaWdodD0iMTgiIHJ4PSIyIi8+PHJlY3QgeD0iMzkiIHk9IjIxIiB3aWR0aD0iNCIgaGVpZ2h0PSI2IiByeD0iMiIvPjwvZz48L3N2Zz4="
   }

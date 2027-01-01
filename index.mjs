@@ -21,8 +21,6 @@
 
 import path from "node:path"
 import os from "node:os"
-import { browserSignIn } from "./lib/browser.mjs"
-import { pickRealProfile, readSiteCookies } from "./lib/realprofile.mjs"
 
 const PROVIDER = "aivoicestudio"
 const NAME = "AI Voice Studio"
@@ -32,11 +30,6 @@ const LOGIN_URL = `${BASE}/sign-in`
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
-// 登录窗口等待时长：默认 5 分钟，可用 MAGPIE_AVS_LOGIN_TIMEOUT_MS 调大（单位毫秒；magpie 自身上限约 10 分钟）
-function loginTimeoutMs() {
-  const raw = Number(process.env.MAGPIE_AVS_LOGIN_TIMEOUT_MS)
-  return Number.isFinite(raw) && raw > 0 ? raw : 300000
-}
 
 // 取会话 Cookie：浏览器登录存在 access；粘贴 Cookie 的登录方式存在 api 的 key 里。
 function cookieOf(auth) {
@@ -207,7 +200,6 @@ function defaultConfigDir() {
 /** 插件入口。magpie 会把 config/auth 钩子挂到这个 provider 上。 */
 export default async function AIVoiceStudioPlugin({ directory } = {}) {
   const configDir = directory || defaultConfigDir()
-  const profileDir = path.join(configDir, "aivoicestudio-browser")
   let cachedUser = ""
 
   return {
@@ -226,106 +218,8 @@ export default async function AIVoiceStudioPlugin({ directory } = {}) {
 
       methods: [
         {
-          type: "oauth",
-          label: "日常浏览器登录（推荐：Google 登录态直接读取）",
-          authorize() {
-            return {
-              url: "",
-              opened: true,
-              instructions:
-                "先完全退出 Chrome/Edge（右下角托盘里的后台图标也要退出），再点确认。插件会用你平时的浏览器配置打开 AI Voice Studio：平时登录过的话会直接读取登录态，无需再登录；没登录过就在窗口里点「Sign in with Google」正常登录。只读取 aivoicestudio.app 这一个站的 Cookie，读完后浏览器保持打开。",
-              method: "auto",
-              async callback(_code, { signal } = {}) {
-                try {
-                  const cand = pickRealProfile()
-                  if (!cand) {
-                    return {
-                      type: "failed",
-                      error: "没有找到带日常使用记录的 Chrome/Edge（改用「浏览器登录」或「粘贴 Cookie」方式）",
-                    }
-                  }
-                  const { cookieHeader, verified } = await readSiteCookies({
-                    ...cand,
-                    startUrl: LOGIN_URL,
-                    cookieHost: "aivoicestudio.app",
-                    timeoutMs: loginTimeoutMs(),
-                    signal,
-                    verify: async (cookie) => {
-                      const { info } = await webCredits(cookie)
-                      if (info.error) return null
-                      const user = (await webUser(cookie)) || {}
-                      return { balance: info.balance, user }
-                    },
-                  })
-                  const user = verified?.user || {}
-                  cachedUser = String(user.name || user.email || "")
-                  return {
-                    type: "success",
-                    access: cookieHeader, // 网页会话 Cookie，签到与余额都用它
-                    refresh: "",
-                    expires: 0,
-                    accountId: `avs-${user.id || user.email || "account"}`,
-                    uid: user.id || undefined,
-                    username: user.name || user.email || undefined,
-                    source: "browser-profile",
-                  }
-                } catch (e) {
-                  if (e?.cancelled) return { type: "failed", error: "登录已取消" }
-                  if (e?.browserBusy) return { type: "failed", error: String(e?.message ?? e) }
-                  return { type: "failed", error: `AI Voice Studio 登录失败：${String(e?.message ?? e)}` }
-                }
-              },
-            }
-          },
-        },
-        {
-          type: "oauth",
-          label: "浏览器登录（Google 账号，自动签到 + 积分余额）",
-          authorize() {
-            return {
-              url: "",
-              opened: true,
-              instructions:
-                "会打开一个专用于 AI Voice Studio 的浏览器窗口。请点窗口里的「Sign in with Google」用 Google 账号登录；登录完成后窗口会自动关闭，无需手动操作。若窗口里已经登录过，会自动完成。",
-              method: "auto",
-              async callback(_code, { signal } = {}) {
-                try {
-                  const { cookieHeader, verified } = await browserSignIn({
-                    profileDir,
-                    startUrl: LOGIN_URL,
-                    cookieHost: "aivoicestudio.app",
-                    timeoutMs: loginTimeoutMs(),
-                    signal,
-                    verify: async (cookie) => {
-                      const { info } = await webCredits(cookie)
-                      if (info.error) return null
-                      const user = (await webUser(cookie)) || {}
-                      return { balance: info.balance, user }
-                    },
-                  })
-                  const user = verified?.user || {}
-                  cachedUser = String(user.name || user.email || "")
-                  return {
-                    type: "success",
-                    access: cookieHeader, // 网页会话 Cookie，签到与余额都用它
-                    refresh: "",
-                    expires: 0,
-                    accountId: `avs-${user.id || user.email || "account"}`,
-                    uid: user.id || undefined,
-                    username: user.name || user.email || undefined,
-                    source: "browser",
-                  }
-                } catch (e) {
-                  if (e?.cancelled) return { type: "failed", error: "登录已取消" }
-                  return { type: "failed", error: `AI Voice Studio 登录失败：${String(e?.message ?? e)}` }
-                }
-              },
-            }
-          },
-        },
-        {
           type: "api",
-          label: "粘贴 Cookie（从已登录的浏览器复制 Cookie 头）",
+          label: "粘贴 Cookie（从已登录的浏览器复制 Cookie 头，可自动签到）",
           placeholder: "__Secure-better-auth.session_token=...",
         },
       ],
